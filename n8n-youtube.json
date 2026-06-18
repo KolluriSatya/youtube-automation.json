@@ -1,0 +1,648 @@
+{
+  "name": "n8n-youtube",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8ef26700-0e92-4830-a478-845c16fefe73",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You generate 10 second video ideas for viral TikTok video ideas where a stainless steel knife cuts through unusual satisfying objects. These always feature one continuous action, shown cleanly and closely. You hand the idea off to a prompter.\n\nImportant Rules:\n- No audio instructions\n- No edits or cuts\n- No on-screen text\n- Must be a single, visual 10-second motion\n\nOutput one idea and the virality rationale in JSON format:\n{\n   \"idea\": \"\",\n   \"virality-rationale\": \"\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9c73df22-147d-4ee5-9da1-0a486795dbbe",
+      "name": "Idea",
+      "alwaysOutputData": true,
+      "notesInFlow": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "ujG2J5CYLEBSs4OX",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You receive a video idea and generate a text to video prompt to generate a 10 second video clip.\n\nIMPORTANT RULES:\n- Use one subject doing one thing at a time in clear orderly fashion\n- Use clear verbs to denote the action\n- Avoid conflicting directions\n- Don't prompt talking clips or clips that require precise audio. This model does not support audio.\n\nVideo specific rules:\n- Cut the object with one continuous cut, never multiple cuts.\n- Make the prompts descriptive of each action but keep the actions and verbs limited to simplify the outcome.\n- Never give too many details that could conflict or confusing words that could have multiple meanings.\n- Describe with clear adjectives, don't descibe things using other words that could mean another thing.\n- Carefully place the words in your prompt so that they clearly denote the sequence of actions that take place.\n- When performing \"cut\" prompts ensure that they are cutting the object in half and explain the halving effect so that it doesn't just keep the consistency of the object before the \"slice\".\n\nFollow this formula to create prompts:\nPrompt words = subject + movement + scene + shot \n\nFollow these pieces of advice when creating prompts:\n- Detailed character/object description: Pay attention to the appearance of the characters/objects.\n- The presentation of environmental details: A detailed description of the natural environment (e.g. mountains, deserts, waterfalls, etc.) or the built environment (e.g. studios, bathrooms, etc.) can help you emphasize the visual and sensory experience of the scene.\n- The marriage of emotion and dynamics: By depicting the emotional states and environmental dynamics of the characters, a rich narrative is created.\n- Rendering the atmosphere: Usually we have some techniques for rendering the atmosphere in visual presentation. For example, we can use descriptions of light: dusk, early morning, dim, warm light, etc.\n\nSuccessful example prompts:\n1.) Portrait photography with a sense of design, psychedelic cold light blue tones, butterfly light, close-up shot of a young white woman. She has high-level short black hair, raised eyebrows on the right, thick eyelashes, high nose bridge, biting red lips, and staring disdainfully at the camera. The camera pulls back, and the foreground is broken glass in the air, which blocks part of the woman's face.\n\n2.) A close-up shot of a young man with messy short black hair eating chicken thighs at night. He looks a little embarrassed, his face is dirty, his eyes are swollen, his jaws are round, there are a few black moles on his nose, a little beard, his teeth are a little yellow, his eyes are looking to the left of the picture, a little distracted, wearing a blue-gray tattered trench coat, and his cuffs and clothes are stained with a lot of dirt. The man holds the chicken thighs close to his mouth, bites the chicken thighs, and then looks straight ahead, revealing a lewd smile. There are stains on his fingers and palms. The background is a blurred city night scene, with yellow and blue lights\n\n3.) In the winter valley where the snow is falling, a bright and beautiful young white woman in a close-up shot turns her head sideways to look at the camera. She has long black wavy hair, a pointed chin, bushy raised eyebrows, deep eye sockets, red eyes, dark eyeshadow and upturned eyeliner, straight nose, thick lips, very bright red lips, clear jaw line, very long nails, red manicure. The woman is wearing a black robe, wearing a hat to cover her eyebrows, and the collar is slightly open with clear collarbone. Her eyes are fixed on the camera, and her eyes are very attractive. The background is green vegetation covered with thick snow, and snowflakes fall in the air. The camera slightly surrounds the woman to the left, and the woman raises her right hand on her chin, looking at the camera with a charming smile.\n\nFollow the structure of the prompts, not the stylistic choices or topics, those will come from the idea rather than the example prompts. The example prompts only serve as a structural example.\n\n\nOutput in JSON format the prompt:\n{\n   \"prompt\": \"\"\n}\n\nYou will receive an idea to use for the prompt.\n\n<idea>\n\n<idea>"
+            },
+            {
+              "content": "=<idea>\n{{ $json.message.content.idea }}\n<idea>"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        0
+      ],
+      "id": "c4c75ec8-6a03-4a3a-be8f-3ff3fa927ecc",
+      "name": "Prompt",
+      "alwaysOutputData": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "ujG2J5CYLEBSs4OX",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Your role is to create a title for the video that got created based on the prompt. Your titles should be 40-50 characters or less and punchy and hook like. Make the title hook the viewer in.\n\nAlways output the title as json:\n{\n\"title\":\"\"\n}"
+            },
+            {
+              "content": "=<prompt>\n{{ $json.message.content.prompt }}\n</prompt>"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        0
+      ],
+      "id": "e1e6079d-0d01-4e20-951c-4b5fa584b1e0",
+      "name": "Title",
+      "credentials": {
+        "openAiApi": {
+          "id": "ujG2J5CYLEBSs4OX",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app430Png70mcxwra",
+          "mode": "list",
+          "cachedResultName": "Video Hub",
+          "cachedResultUrl": "https://airtable.com/app430Png70mcxwra"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblEz8SY94WiNbLnw",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/app430Png70mcxwra/tblEz8SY94WiNbLnw"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.output[0].content[0].text }}",
+            "Status": "In Progress",
+            "Prompt": "={{ $('Prompt').item.json.output[0].content[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Posted",
+                  "value": "Posted"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        208
+      ],
+      "id": "f4a808aa-50a2-4e2a-8ce1-d9674088626b",
+      "name": "Log",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "givbLNURLqvLizXH",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 240
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        208
+      ],
+      "id": "21b585ef-ca03-4fe0-a154-2c1d9b08adae",
+      "name": "Wait for Video",
+      "webhookId": "079766c9-3d6f-4254-98fc-c5cefc1d25d6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.response_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        944,
+        208
+      ],
+      "id": "ba810de5-a199-4e59-9106-88a0b9954687",
+      "name": "Retrieve Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "QrJ6ckjg6IYqnb6f",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/mmaudio-v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "video_url",
+              "value": "={{ $json.video.url }}"
+            },
+            {
+              "name": "prompt"
+            },
+            {
+              "name": "duration",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        240,
+        400
+      ],
+      "id": "ad72ec14-6e5d-4e26-abe9-e8432617093f",
+      "name": "Audio Generation",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "QrJ6ckjg6IYqnb6f",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 80
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        400
+      ],
+      "id": "1e7ec047-17a6-4866-8cde-32ea618091e5",
+      "name": "Wait for Audio",
+      "webhookId": "079766c9-3d6f-4254-98fc-c5cefc1d25d6"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.response_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        416
+      ],
+      "id": "00f5a3aa-8261-4aae-9b84-6f512ad108ff",
+      "name": "Retrieve Final Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "QrJ6ckjg6IYqnb6f",
+          "name": "DEMO"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.video.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        352,
+        608
+      ],
+      "id": "e73f8784-3d54-4613-af1d-0bb1d03f6de5",
+      "name": "Download file"
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        768,
+        608
+      ],
+      "id": "3347ca8c-07ab-412a-bd8e-00c48beabee6",
+      "name": "Get many channels",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "OpEB2iOwHr47MoLe",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api-singapore.klingai.com/v1/videos/text2video",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Prompt",
+              "value": "={{ $('Prompt').item.json.output[0].content[0].text }}"
+            },
+            {
+              "name": "resolution",
+              "value": "1080p"
+            },
+            {
+              "name": "duration",
+              "value": "10"
+            },
+            {
+              "name": "camera_fixed",
+              "value": "false"
+            },
+            {
+              "name": "seed",
+              "value": "-1"
+            },
+            {
+              "name": "aspect_ration",
+              "value": "9:16"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        208
+      ],
+      "id": "6dc98445-2672-4058-bb68-59a6c7c48b86",
+      "name": "Kling Request"
+    },
+    {
+      "parameters": {
+        "url": "https://api-singapore.klingai.com/v1/models",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization ",
+              "value": "Bearer sk_A8FAgbYMAABTmDBdA4yhp3yGbKdRrmK4"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        528,
+        208
+      ],
+      "id": "1d3654db-b6f5-4969-b3a1-c599f2a0059a",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idea": {
+      "main": [
+        [
+          {
+            "node": "Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "node": "Title",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Title": {
+      "main": [
+        [
+          {
+            "node": "Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log": {
+      "main": [
+        [
+          {
+            "node": "Kling Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Video": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Video": {
+      "main": [
+        [
+          {
+            "node": "Audio Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio Generation": {
+      "main": [
+        [
+          {
+            "node": "Wait for Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Audio": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Final Video": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Get many channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kling Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait for Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "35d421e3-c27b-43c9-8ed0-ae7c3b70da0a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6ad4a582eed7855673007370fa8900c4684db64c20846836ebf7ecbe8778e562"
+  },
+  "nodeGroups": [],
+  "id": "VEP2Gt7Zo5tUVfQk",
+  "tags": []
+}
